@@ -179,7 +179,7 @@ fi >&2
 
 tempFilespec="$(mktemp --tmpdir "$(basename -- "$0")-XXXXXX" 2>/dev/null || echo "${TMPDIR:-/tmp}/$(basename -- "$0").$$$RANDOM")"
 typeset -a tempFiles=("$tempFilespec")
-trap '${DEBUG:+debugcommand --} rm -f -- "${tempFiles[@]}" 2>/dev/null' EXIT
+trap '${DEBUG:+debugcommand --module cleanup --} rm -f -- "${tempFiles[@]}" 2>/dev/null' EXIT
 
 
 captureThenPreprocess()
