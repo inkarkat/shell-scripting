@@ -2,6 +2,8 @@
 set -o pipefail
 shopt -qs extglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 : ${WITHPREPROCESSEDINPUT_COMMAND_JOINER=|}
 : ${WITHPREPROCESSEDINPUT_PREPROCESS_COMMAND_JOINER=|}
 : ${WITHPREPROCESSEDINPUT_EXEC_END=;}
@@ -206,6 +208,8 @@ captureWhilePreprocessing()
     [ ${lines[-1]} -ne 0 ] && exit ${lines[-1]}
     unset 'lines[-1]'; [ -n "${lines[-1]}" ] || unset 'lines[-1]'
 }
+
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 
 $captureAndPreprocess
 [ ${#lines[@]} -eq 0 ] && [ ! "$isRunIfEmpty" ] && exit 1

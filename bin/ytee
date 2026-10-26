@@ -1,6 +1,8 @@
 #!/bin/bash
 set -o pipefail
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 : ${YTEE_EXEC_END=;}
 
 printShortUsage()
@@ -122,6 +124,8 @@ parallelTeePipeline()
     commandLines=("${commandLines[@]/%/; \} >&3 ) |}")
     eval "${commandLines[@]}" "{ $lastCommandLine; } >&3" 3>&1
 }
+
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 
 case "$buffering" in
     input)

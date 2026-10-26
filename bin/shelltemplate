@@ -1,6 +1,8 @@
 #!/bin/bash
 set -o pipefail
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 printUsage()
 {
     cat <<HELPTEXT
@@ -67,6 +69,8 @@ printEvaluatedTemplateWithoutShebang()
     local -r literalScriptName="$(printf %s "$scriptName" | sed -e 's/[][\$*.^/]/\\&/g')"
     evalFile -- "${1:?}" | sed -e "1{ /^#!.*[[:space:]/]${literalScriptName}\\(\$\\|[[:space:]]\\)/{ N; s/\\n\$//; D } }"
 }
+
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 if [ -n "$targetFilespec" ]; then
     TMPFILE="$(mktemp --tmpdir "$(basename -- "$0")-XXXXXX" 2>/dev/null || echo "${TMPDIR:-/tmp}/$(basename -- "$0").$$$RANDOM")"
     trap '${DEBUG:+debugcommand --module cleanup --} rm -f -- "$TMPFILE" 2>/dev/null' EXIT
