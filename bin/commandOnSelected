@@ -247,6 +247,25 @@ printIfDefined()
     printf >&2 "${message}\\n" "$@"
 }
 
+isSelection()
+{
+    [ $# -gt 0 ] || return 1
+
+    while [ $# -ne 0 ]
+    do
+	case "$1" in
+	    //)			    [ $# -eq 1 ]; return $?;;
+	    ${fuzzyTrigger:---})    [ $# -eq 1 ]; return $?;;
+	    ?(/?(-)|-)+([0-9]))	    shift;;
+	    +([0-9])-+([0-9]))	    shift;;
+	    /+([0-9])-+([0-9]))	    shift;;
+	    +([0-9])-)		    shift;;
+	    *)			    return 1;;
+	esac
+    done
+    return 0
+}
+
 isOneEntryPerLine=
 isAcceptSingle=
 isMultiSelect=t
@@ -357,7 +376,7 @@ do
 			    argCount $((originalArgNum - $#)) entries
 			    ;;
 	--entries|-e)	    originalArgNum=$#; shift
-			    until [ $# -eq 0 -o "$1" = '--' ]
+			    while [ $# -gt 0 ] && { [ "$1" != '--' ] || ! isSelection "${@:2}"; }   # Capture ENTRIES until the last -- SELECTION (to support passing -- to GENERATOR).
 			    do
 				entries+=("$1"); shift
 			    done
@@ -377,6 +396,7 @@ typeset -a selected=()
 typeset -a matches=()
 while [ $# -ne 0 ]
 do
+    # Note: Parsing duplicated to isSelection() above.
     case "$1" in
 	--)			endOfOptionsAndParameters; shift; break;;
 	//)			if [ "$isFirstSelection" ]; then shift; isSubtract=t; fi
