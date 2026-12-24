@@ -9,7 +9,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" "[-o|--or \"NOOUT-COMMANDLINE\" [...]] -c|--command \"COMMANDLINE\" [...] [-c ...] | --exec SIMPLECOMMAND ... ${argMarker:+[}${argMarker}${argMarker:+]} $ARGSAND_EXEC_END [--exec ...] [--] ARGUMENT [...] [-?|-h|--help]"
+    printf 'Usage: %q %s\n' "$(basename "$1")" "[-o|--or \"NOARG-COMMANDLINE\" [...]] -c|--command \"COMMANDLINE\" [...] [-c ...] | --exec SIMPLECOMMAND ... ${argMarker:+[}${argMarker}${argMarker:+]} $ARGSAND_EXEC_END [--exec ...] [--] ARGUMENT [...] [-?|-h|--help]"
 }
 printUsage()
 {
@@ -29,10 +29,10 @@ HELPDESCRIPTION
     printShortUsage "$1"
     echo
     cat <<HELPTEXT
-    --or|-o NOOUT-COMMANDLINE
-			Execute NOOUT-COMMANDLINE if no (accepted) output has
-			occurred. With this, you can handle both outcomes; i.e.
-			either this or COMMAND(s) will be executed, never both.
+    --or|-o NOARG-COMMANDLINE
+			Execute NOARG-COMMANDLINE if no arguments were supplied.
+			With this, you can handle both outcomes; i.e. either
+			this or COMMAND(s) will be executed, never both.
     --command|-c CMD	Execute CMD as a command-line. ARGUMENTs ${argMarker:+either }are
 			appended${argMarker:+ or replace any $argMarker marker} inside COMMANDLINE.
     --exec COMMAND $ARGSAND_EXEC_END	Execute COMMAND; all following arguments are taken to be
@@ -41,20 +41,20 @@ HELPDESCRIPTION
 			replace any $argMarker marker} inside COMMANDLINE.
 EXIT STATUS:
     0	Output occurred, and COMMAND(s) executed successfully.
-    1	No ARGUMENT(s) (and NOOUT-COMMANDLINE executed successfully).
+    1	No ARGUMENT(s) (and NOARG-COMMANDLINE executed successfully).
     2	Bad invocation, wrong or missing command-line arguments.
     125	COMMAND(s) have failed.
-    126	NOOUT-COMMANDLINE has failed.
+    126	NOARG-COMMANDLINE has failed.
 HELPTEXT
 }
 
 commands=
-noOutputCommands=
+noArgsCommands=
 while [ $# -ne 0 ]
 do
     case "$1" in
 	--help|-h|-\?)	shift; printLongUsage "$0"; exit 0;;
-	--or|-o)	shift; noOutputCommands+="${noOutputCommands:+ $ARGSAND_COMMAND_JOINER }$1"; shift;;
+	--or|-o)	shift; noArgsCommands+="${noArgsCommands:+ $ARGSAND_COMMAND_JOINER }$1"; shift;;
 	--command|-c)	shift; commands+="${commands:+ $ARGSAND_COMMAND_JOINER }$1"; shift;;
 	--exec)		shift
 			cmd=
@@ -83,8 +83,8 @@ if [ -z "$commands" ]; then
     printUsage "$0"
     exit 2
 elif [ $# -eq 0 ]; then
-    if [ -n "$noOutputCommands" ]; then
-	eval "$noOutputCommands" || exit 126
+    if [ -n "$noArgsCommands" ]; then
+	eval "$noArgsCommands" || exit 126
     fi
     exit 1
 fi >&2
